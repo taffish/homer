@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+set -eu
+
+cat <<'EOF'
+HOMER data boundary
+
+This image contains HOMER 5.1 core software, C++ binaries compiled for the
+image platform, Perl scripts configured for /opt/homer, and the bundled
+motif/known-TF/GO/update data shipped in homer.v5.1.zip.
+
+Large external HOMER packages are not bundled:
+  organism accession packages
+  promoter packages
+  genome annotation and sequence packages
+  site-specific custom genomes, tag directories, and analysis data
+
+Many HOMER commands can use explicit files directly, for example:
+  findMotifs.pl targets.fa fasta out -fasta background.fa
+  findMotifsGenome.pl peaks.bed genome.fa out -size given
+  annotatePeaks.pl peaks.bed genome.fa
+
+Official HOMER package names such as hg38 require an installed HOMER data root
+with config.txt updated by configureHomer.pl. To make such packages persistent,
+copy /opt/homer to a host-visible directory, mount that directory back at
+/opt/homer, and then run configureHomer.pl against the mounted copy.
+
+Start with:
+  taf-homer homer-copy-runtime ./homer-runtime
+EOF

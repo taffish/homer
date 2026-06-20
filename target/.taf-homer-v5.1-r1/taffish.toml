@@ -1,0 +1,48 @@
+[package]
+name = "homer"
+kind = "tool"
+version = "5.1"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/homer"
+
+[command]
+name = "taf-homer"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/homer:5.1-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[meta]
+domain = "bio"
+categories = ["motif-analysis", "functional-genomics", "chip-seq", "ngs-analysis", "transcription-factor-binding"]
+keywords = ["HOMER", "HOMER2", "motif discovery", "findMotifs", "findMotifsGenome", "annotatePeaks", "findPeaks", "makeTagDirectory", "ChIP-seq", "GRO-seq", "Hi-C"]
+description = "HOMER 5.1 command-line suite for motif discovery and functional genomics analysis. The image includes the core runtime and bundled motif/ontology data; large external genome, promoter, and organism packages are managed outside the image."
+
+[upstream]
+name = "HOMER"
+type = "official"
+homepage = "http://homer.ucsd.edu/homer/"
+manual = "http://homer.ucsd.edu/homer/introduction/programs.html"
+release_url = "http://homer.ucsd.edu/homer/changeLog.html"
+downloads = "http://homer.ucsd.edu/homer/data/software/homer.v5.1.zip; http://homer.ucsd.edu/homer/configureHomer.pl; http://homer.ucsd.edu/homer/update.txt"
+version = "5.1"
+license = "GPL-3.0-or-later"
+citation = "Heinz S, Benner C, Spann N, Bertolino E et al. Simple Combinations of Lineage-Determining Transcription Factors Prime cis-Regulatory Elements Required for Macrophage and B Cell Identities. Mol Cell. 2010;38(4):576-589."
+doi = "10.1016/j.molcel.2010.05.004"
+pmid = "20513432"
+watch = "manual"
+
+[smoke]
+backend = "docker"
+timeout = 180
+exist = ["homer2", "homer", "findMotifs.pl", "findMotifsGenome.pl", "findKnownMotifs.pl", "compareMotifs.pl", "scanMotifGenomeWide.pl", "annotatePeaks.pl", "makeTagDirectory", "findPeaks", "mergePeaks", "homerTools", "GenomeOntology.pl", "configureHomer.pl", "homer-data-info", "homer-copy-runtime", "perl", "samtools", "wget", "curl", "gzip", "gunzip", "zip", "unzip", "tar", "make", "gcc", "g++"]
+test = ["test -s /opt/homer/share/doc/source.txt && grep -F 'source_sha256=abaa6a1e9a8df902a423fb403dd2d7a85a3cf7706ab4ae099e4a4cfb0e621b12' /opt/homer/share/doc/source.txt >/dev/null && grep -F 'homer' /opt/homer/config.txt >/dev/null && grep -F 'v5.1' /opt/homer/config.txt >/dev/null && test -s /opt/homer/COPYING && perl -I/opt/homer/bin -e 'use HomerConfig; use Statistics; print \"homer perl modules ok\\n\"' | grep -Fx 'homer perl modules ok' >/dev/null", "(homer2 2>&1 || true) | grep -F 'homer2 <command>' >/dev/null && (findMotifs.pl 2>&1 || true) | grep -F 'Usage:  findMotifs.pl' >/dev/null && (findMotifsGenome.pl 2>&1 || true) | grep -F 'Usage: findMotifsGenome.pl' >/dev/null && (annotatePeaks.pl 2>&1 || true) | grep -F 'Usage: annotatePeaks.pl' >/dev/null && (mergePeaks 2>&1 || true) | grep -F 'Usage: mergePeaks' >/dev/null && homer-data-info | grep -F 'HOMER data boundary' >/dev/null && homer-copy-runtime --dry-run /tmp/homer-runtime-smoke | grep -F 'Would copy /opt/homer' >/dev/null", "set -e; tmp=/tmp/taf-homer-merge-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; printf 'peakA1\\tchr1\\t10\\t40\\t+\\npeakA2\\tchr1\\t80\\t120\\t+\\n' > \"$tmp/a.peaks\"; printf 'peakB1\\tchr1\\t20\\t50\\t+\\npeakB2\\tchr1\\t200\\t240\\t+\\n' > \"$tmp/b.peaks\"; mergePeaks \"$tmp/a.peaks\" \"$tmp/b.peaks\" -d given > \"$tmp/merged.txt\" 2> \"$tmp/merge.log\"; test -s \"$tmp/merged.txt\"; grep -F 'peakA1' \"$tmp/merged.txt\" >/dev/null; grep -F 'peakB1' \"$tmp/merged.txt\" >/dev/null; rm -rf \"$tmp\"", "set -e; tmp=/tmp/taf-homer-find-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; printf '>chrSmoke\\nATTGCATCATGGGGATTGCATCAT\\n' > \"$tmp/genome.fa\"; homer2 find -i \"$tmp/genome.fa\" -m /opt/homer/motifs/chop.motif > \"$tmp/sites.txt\" 2> \"$tmp/find.log\"; test -s \"$tmp/sites.txt\"; grep -F 'chrSmoke' \"$tmp/sites.txt\" >/dev/null; grep -F 'ATTGCATCAT' \"$tmp/sites.txt\" >/dev/null; rm -rf \"$tmp\""]

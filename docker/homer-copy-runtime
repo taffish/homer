@@ -1,0 +1,79 @@
+#!/usr/bin/env sh
+set -eu
+
+usage() {
+  cat <<'EOF'
+Usage:
+  homer-copy-runtime [--dry-run] [--force] [DESTDIR]
+
+Copy the packaged /opt/homer runtime into DESTDIR so users can persistently
+install official HOMER organism/promoter/genome packages with configureHomer.pl.
+
+Examples:
+  taf-homer homer-copy-runtime ./homer-runtime
+  TAFFISH_DOCKER_RUN_ARGS="-v $PWD/homer-runtime:/opt/homer" \
+    TAFFISH_CONTAINER_BACKEND=docker \
+    taf-homer configureHomer.pl -list
+  TAFFISH_DOCKER_RUN_ARGS="-v $PWD/homer-runtime:/opt/homer" \
+    TAFFISH_CONTAINER_BACKEND=docker \
+    taf-homer configureHomer.pl -install hg38
+
+Options:
+  --dry-run   Print what would be copied.
+  --force     Allow copying into an existing HOMER runtime directory.
+  -h, --help  Show this help.
+EOF
+}
+
+dry_run=0
+force=0
+dest=
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dry-run)
+      dry_run=1
+      ;;
+    --force)
+      force=1
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -*)
+      echo "homer-copy-runtime: unknown option: $1" >&2
+      exit 2
+      ;;
+    *)
+      if [ -n "$dest" ]; then
+        echo "homer-copy-runtime: DESTDIR specified more than once" >&2
+        exit 2
+      fi
+      dest=$1
+      ;;
+  esac
+  shift
+done
+
+if [ -z "$dest" ]; then
+  dest=./homer-runtime
+fi
+
+if [ -e "$dest/bin" ] || [ -e "$dest/config.txt" ]; then
+  if [ "$force" -ne 1 ]; then
+    echo "homer-copy-runtime: $dest already looks like a HOMER runtime; use --force to refresh it" >&2
+    exit 1
+  fi
+fi
+
+if [ "$dry_run" -eq 1 ]; then
+  echo "Would copy /opt/homer to $dest"
+  exit 0
+fi
+
+mkdir -p "$dest"
+cp -a /opt/homer/. "$dest"/
+
+echo "Copied /opt/homer to $dest"
+echo "If Docker wrote root-owned files on the host, fix ownership with chown before editing."
