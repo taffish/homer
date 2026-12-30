@@ -8,6 +8,15 @@ HOMER identifies sequence motifs and annotates peaks in genomic data.
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+HOMER 5.1 defaults to `homer2`. Pass a program name after the launcher to select one of these common tools.
+
+- **Motifs** — `findMotifs.pl`, `findMotifsGenome.pl` and `scanMotifGenomeWide.pl` cover motif discovery and scanning.
+- **Tags and peaks** — `makeTagDirectory`, `findPeaks` and `annotatePeaks.pl` handle tag directories, peak calls and annotation.
+- **Data** — `homer-data-info` describes the bundled motifs, transcription factor tables and Gene Ontology data. `homer-copy-runtime` creates a persistent copy. `configureHomer.pl` can download separate organism, promoter and genome packages into it.
+- **Comparison and annotation** — Additional tools include `findKnownMotifs.pl`, `compareMotifs.pl`, `mergePeaks`, `homerTools` and `GenomeOntology.pl`.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
